@@ -64,7 +64,7 @@ First steps
 5. Agree on the roles. Each member commits their own row of ``docs/roles.csv`` (see "Choosing roles").
 6. Open the issue "Your variant card" in your repository. Copy ``.env.example`` to ``.env``, fill in the values from the card, start the service (see "Starting the service") and run ``pytest tests/blackbox/test_health.py``.
 7. Read the business rules together and start the test plan. R3 can start the tests of the own module, R1 the decision table for rule 5, R2 the list of parameters for pairwise testing, R4 can install k6 or Locust and R5 OWASP ZAP.
-8. Checkpoint 1 is on Sunday 29 November, 23:59: every member's row in ``docs/roles.csv``, ``docs/test-plan.pdf``, and at least one passing test pushed by every member.
+8. Checkpoint 1 is on Sunday 29 November, 23:59: every member's row in ``docs/roles.csv``, ``docs/test-plan.pdf``, and at least one passing test under ``tests/`` pushed by every member.
 
 Everyone pushes to the same ``main`` branch, so run ``git pull --rebase`` before ``git push`` to avoid overwriting each other's work. Force pushes to ``main`` are blocked. Only the state of ``main`` at 23:59 on 12 December is graded; other branches are ignored.
 
@@ -216,8 +216,8 @@ Business rules
 The names in capitals are parameters. Their values for your group are printed on your variant card, and the card is part of this specification.
 
 1. An order is OPEN when it is created. It becomes PAID or CANCELLED and never changes after that. Dishes can be added or removed, and an order can be paid or cancelled, only while it is OPEN.
-2. ``table`` is between 1 and T_MAX and ``guests`` is between 1 and G_MAX.
-3. A line has a quantity between 1 and Q_MAX. An order has at most L_MAX different dishes. Adding a dish that is already in the order adds to its quantity.
+2. ``table`` is between 1 and T_MAX and ``guests`` is between 1 and G_MAX, both limits included.
+3. A line has a quantity between 1 and Q_MAX, both limits included. An order has at most L_MAX different dishes. Adding a dish that is already in the order adds to its quantity.
 4. A dish with limited stock cannot be ordered beyond its stock. Removing a dish or cancelling an order returns the stock.
 5. The bill is computed in this order:
 
@@ -309,7 +309,7 @@ Running the tests::
 Black-box tests (R1)
 ~~~~~~~~~~~~~~~~~~~~
 
-Use the ``base_url``, ``payments_url`` and ``waiter_keys`` fixtures from ``tests/conftest.py``, never a hard-coded address or key, because the grader runs your tests against other copies of your variant. Each test must be independent: it creates the orders it needs and does not rely on the order in which tests run or on data left by another test.
+Use the ``base_url``, ``payments_url`` and ``waiter_keys`` fixtures from ``tests/conftest.py`` (``waiter_keys`` is a pair of keys, one for each waiter), never a hard-coded address or key, because the grader runs your tests against other copies of your variant. Each test must be independent: it creates the orders it needs and does not rely on the order in which tests run or on data left by another test.
 
 Tests derived from the decision table use ``pytest.mark.parametrize`` with one ``pytest.param(..., id="<rule_id>")`` per row, where ``<rule_id>`` is the value in the ``rule_id`` column of ``docs/decision-table.csv``. The grader matches these ids.
 
@@ -323,7 +323,7 @@ For pairwise testing, list the parameters and their values, generate the set wit
 Your own module (R3)
 ~~~~~~~~~~~~~~~~~~~~
 
-R3 builds two pieces with test-driven development. Write each test first and commit it before the code that makes it pass, so that the history shows the red, green, refactor cycle. The signatures are fixed, because hidden acceptance tests call them. The docstrings in ``src/bistro/splitter.py`` and ``src/bistro/payment_client.py`` give the full rules; the limits, the rounding rule and the backoff base come from your variant card.
+R3 builds two pieces with test-driven development. Write each test first and commit it before the code that makes it pass, so that the history shows the red, green, refactor cycle. Tests you add later to cover a missing branch or to kill a surviving mutant may pass at once; that is fine. The signatures are fixed, because hidden acceptance tests call them. The docstrings in ``src/bistro/splitter.py`` and ``src/bistro/payment_client.py`` give the full rules; the limits, the rounding rule and the backoff base come from your variant card.
 
 .. code-block:: python
 
@@ -427,7 +427,7 @@ Group score (100 points)
      - −5
      - a force push to ``main`` after checkpoint 2
 
-Checkpoint 1 is complete when every member has committed their own row of ``docs/roles.csv``, ``docs/test-plan.pdf`` is in the repository and every member has pushed at least one passing test. Checkpoint 2 is complete when every member has pushed tests in their own area and ``bugs/bugs.csv`` has at least three rows.
+Checkpoint 1 is complete when every member has committed their own row of ``docs/roles.csv``, ``docs/test-plan.pdf`` is in the repository and every member has pushed at least one passing test. That test is a pytest test under ``tests/`` that the member wrote and that passes on your variant; k6, Locust, ZAP and chaos files do not count for it. Checkpoint 1 does not ask anyone to find a fault, and ``bugs/bugs.csv`` is first checked at checkpoint 2. Checkpoint 2 is complete when every member has pushed tests in their own area and ``bugs/bugs.csv`` has at least three rows.
 
 From group score to your score
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
