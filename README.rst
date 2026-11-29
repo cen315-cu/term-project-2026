@@ -7,6 +7,17 @@ Instructor: Dr. Yunus Emre Çoğurcu.
 **AI tools are not allowed in this project.** Read the section "Academic integrity" before you start.
 
 
+Changes to this page
+--------------------
+
+This page is updated during the term when a question shows that a rule is unclear. Check it at least once a day: a change applies from the moment it is published here. The newest change comes first.
+
+- 30 November: for checkpoint 1 only, an R4 or R5 member who pushed work in their own area before the deadline counts as having pushed a passing test, because the sentence about ``tests/`` was added late. From checkpoint 2 on, every rule is applied as it stands on this page at the deadline.
+- 28 November: the passing test for checkpoint 1 is a pytest test under ``tests/``; the ranges in rules 2 and 3 include both limits; ``waiter_keys`` is a pair of keys; unit tests added later may pass at once.
+- 26 November: rule 9, a waiter sees only their own orders and a request without a known key gets 401. Write 9 in the ``rule`` column of ``bugs/bugs.csv`` for these faults.
+- 24 November: security and resilience tests also go in ``tests/blackbox`` (note in the R5 section).
+
+
 The story
 ---------
 
