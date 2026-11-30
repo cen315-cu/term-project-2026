@@ -12,6 +12,7 @@ Changes to this page
 
 This page is updated during the term when a question shows that a rule is unclear. Check it at least once a day: a change applies from the moment it is published here. The newest change comes first.
 
+- 30 November: a new section "File formats" (under "Bug reports") shows how to write each document and file; the pairwise tests run one test case per row.
 - 30 November: the score table gives 10 points to R5's records (threat model, ZAP, chaos, CI) and the own module goes from 25 to 20 points, so that the work of the roles is closer in weight; at least three chaos experiments, with an example file; the participation factor leaves out the raw results in ``perf/results/`` and counts ``chaos/``, ``.github/workflows/`` and ``security/notes.txt``; files can be improved after a checkpoint.
 - 30 November: what goes into the threat model (R5 section); the ZAP report is the HTML or JSON file ZAP writes; the ``role`` column of ``docs/roles.csv`` holds only R1 to R5; test files need names of their own across folders.
 - 30 November: for checkpoint 1 only, an R4 or R5 member who pushed work in their own area before the deadline counts as having pushed a passing test, because the sentence about ``tests/`` was added late. From checkpoint 2 on, every rule is applied as it stands on this page at the deadline.
@@ -408,6 +409,39 @@ Bug reports
 ~~~~~~~~~~~
 
 Add one row to ``bugs/bugs.csv`` for every fault you find. The columns are ``id`` (BUG-001, BUG-002, ...), ``title``, ``rule`` (number of the business rule), ``found_by`` (GitHub username), ``test`` (path and test name, for example ``tests/blackbox/test_bill.py::test_threshold_exact``), ``severity`` (low, medium or high), ``steps``, ``expected`` and ``actual``.
+
+File formats
+~~~~~~~~~~~~
+
+Write the documents in English or Turkish. Keep the column names, the field names and the STRIDE category names below in English, because the grading scripts look for them. The values in the examples are placeholders, not answers.
+
+- ``docs/test-plan.pdf``: one PDF for the whole group, about three to eight pages, with these sections in this order: scope (what you test and what you leave out); a table with one row per business rule that gives the technique you use for it and the folder of its tests; environment and hardware (CPU, memory, operating system, tool versions); entry and exit criteria; risks. Each member writes the part of their own role.
+- ``docs/decision-table.csv``: a header row and one row per rule of the table. The first column is ``rule_id``; then one column for each condition and one for each expected result, with ``Y``, ``N`` or ``-`` (does not matter) in the condition columns::
+
+      rule_id,condition_1,condition_2,condition_3,expected_result
+      DT-01,Y,N,-,...
+
+- ``tests/pairwise/pairwise_set.csv``: the tool's output as CSV, with a header row of parameter names. ``command.txt`` holds the one command that produced it. Run every row as its own test case, for example with ``pytest.mark.parametrize`` over the rows, because the grader counts one passing test per row.
+- ``perf/findings.json``: one JSON object. ``p95_limit_ms`` and ``capacity_rps`` are numbers, not text; ``evidence`` lists the result files behind each answer::
+
+      {"group": "1-07", "tool": "k6", "p95_limit_ms": 0, "capacity_rps": 0.0,
+       "growing_endpoint": "METHOD /path", "leaking_endpoint": "METHOD /path",
+       "evidence": {"capacity_rps": ["perf/results/..."], "growing_endpoint": ["perf/results/..."],
+                    "leaking_endpoint": ["perf/results/..."]}}
+
+- ``perf/results/``: the raw k6 or Locust output (JSON or CSV), one file per run, named after the run, for example ``capacity_120rps.json``.
+- ``security/notes.txt``: the exact ZAP command you ran on the first line, then one line for each warning in the report::
+
+      <the ZAP command you ran>
+      <alert id> <alert name>: real problem, tests/blackbox/test_security.py::test_name, BUG-004
+      <alert id> <alert name>: false positive, <the reason in one sentence>
+
+- ``docs/threat-model.pdf``: as described in the R5 section, with a table whose columns are::
+
+      Part | STRIDE category | Threat | How we tested it | What we observed
+
+- ``chaos/``: one text file per experiment, named like ``exp_01_slow_provider.txt``, with the six fields of the example in the R5 section (Steady state, Hypothesis, Fault, Observed, Result, and how long the fault lasted).
+- ``bugs/bugs.csv``: a header row with the columns listed under "Bug reports" and one line per fault. Put a value that contains a comma in double quotes.
 
 
 Automatic grading
