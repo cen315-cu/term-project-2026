@@ -12,6 +12,8 @@ Changes to this page
 
 This page is updated during the term when a question shows that a rule is unclear. Check it at least once a day: a change applies from the moment it is published here. The newest change comes first.
 
+- 30 November: the score table gives 10 points to R5's records (threat model, ZAP, chaos, CI) and the own module goes from 25 to 20 points, so that the work of the roles is closer in weight; at least three chaos experiments, with an example file; the participation factor leaves out the raw results in ``perf/results/`` and counts ``chaos/``, ``.github/workflows/`` and ``security/notes.txt``; files can be improved after a checkpoint.
+- 30 November: what goes into the threat model (R5 section); the ZAP report is the HTML or JSON file ZAP writes; the ``role`` column of ``docs/roles.csv`` holds only R1 to R5; test files need names of their own across folders.
 - 30 November: for checkpoint 1 only, an R4 or R5 member who pushed work in their own area before the deadline counts as having pushed a passing test, because the sentence about ``tests/`` was added late. From checkpoint 2 on, every rule is applied as it stands on this page at the deadline.
 - 28 November: the passing test for checkpoint 1 is a pytest test under ``tests/``; the ranges in rules 2 and 3 include both limits; ``waiter_keys`` is a pair of keys; unit tests added later may pass at once.
 - 26 November: rule 9, a waiter sees only their own orders and a request without a known key gets 401. Write 9 in the ``rule`` column of ``bugs/bugs.csv`` for these faults.
@@ -140,7 +142,7 @@ The group decides who takes which role. Each member then fills in their own row 
     R1,ayse-yilmaz,
     R2,mehmet-demir,
 
-The roles in ``docs/roles.csv`` at checkpoint 1 are final. The grading scripts and the exam use them, so a group cannot move roles around at the end of the term. A change after checkpoint 1 is possible only when a member leaves the course, and only with the instructor's approval. If a group has not filled in the file by checkpoint 1, the instructor gives out the roles in alphabetical order of GitHub usernames, R1 first.
+The ``role`` column holds only R1, R2, R3, R4 or R5. The roles in ``docs/roles.csv`` at checkpoint 1 are final. The grading scripts and the exam use them, so a group cannot move roles around at the end of the term. A change after checkpoint 1 is possible only when a member leaves the course, and only with the instructor's approval. If a group has not filled in the file by checkpoint 1, the instructor gives out the roles in alphabetical order of GitHub usernames, R1 first.
 
 In a group of four, R5 has no owner of its own. R1 and R4 share its work, and the ``also_owns`` column of their two rows says which part each of them takes, for example ``threat model and ZAP`` and ``chaos and CI``. If a member leaves the course, tell the instructor. A group that goes from five to four members shares the roles as described above, and a group that drops below four is reorganised by the instructor.
 
@@ -320,7 +322,7 @@ Running the tests::
 Black-box tests (R1)
 ~~~~~~~~~~~~~~~~~~~~
 
-Use the ``base_url``, ``payments_url`` and ``waiter_keys`` fixtures from ``tests/conftest.py`` (``waiter_keys`` is a pair of keys, one for each waiter), never a hard-coded address or key, because the grader runs your tests against other copies of your variant. Each test must be independent: it creates the orders it needs and does not rely on the order in which tests run or on data left by another test.
+Use the ``base_url``, ``payments_url`` and ``waiter_keys`` fixtures from ``tests/conftest.py`` (``waiter_keys`` is a pair of keys, one for each waiter), never a hard-coded address or key, because the grader runs your tests against other copies of your variant. Each test must be independent: it creates the orders it needs and does not rely on the order in which tests run or on data left by another test. Give every test file a name that no other test file in the repository has: when you run pytest from the repository root, it stops at two files with the same name in different folders, such as ``tests/blackbox/test_orders.py`` and ``tests/property/test_orders.py``.
 
 Tests derived from the decision table use ``pytest.mark.parametrize`` with one ``pytest.param(..., id="<rule_id>")`` per row, where ``<rule_id>`` is the value in the ``rule_id`` column of ``docs/decision-table.csv``. The grader matches these ids.
 
@@ -374,13 +376,25 @@ Use an open workload model (k6 arrival-rate executors, or a Locust load shape wi
 Security, resilience and CI (R5)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Run an OWASP ZAP baseline scan against your own running variant and commit the report in ``security/``. In ``security/notes.txt`` write the command you used and one line for each warning: a real problem (with the test and the row in ``bugs/bugs.csv``) or a false positive (with the reason).
+Run an OWASP ZAP baseline scan against your own running variant and commit the HTML or JSON report that ZAP writes in ``security/``. In ``security/notes.txt`` write the command you used and one line for each warning: a real problem (with the test and the row in ``bugs/bugs.csv``) or a false positive (with the reason).
+
+The threat model in ``docs/threat-model.pdf`` takes one to three pages. First name the parts of the system: the waiter's client, the order service and its API, the waiter keys, the stored orders and the mock payment provider. Then give one table with five columns: the part, the STRIDE category, the threat in one sentence, how you tested it (a test in ``tests/``, a ZAP warning or a file in ``chaos/``) and what you observed. Use each of the six STRIDE categories at least once. A threat you did not test stays in the table, with the reason.
 
 The mock payment provider listens on port 8081. Switch its behaviour with::
 
     curl -X POST http://localhost:8081/admin/mode -H "Content-Type: application/json" -d '{"mode": "slow", "delay_ms": 3000}'
 
-The modes are ``normal`` (answers at once), ``slow`` (waits ``delay_ms`` milliseconds), ``down`` (answers every charge with 503) and ``flaky`` (fails a share ``error_rate`` of the charges with 503, for example ``{"mode": "flaky", "error_rate": 0.3}``). ``GET http://localhost:8081/charges?order_id=<id>`` lists the charges the provider recorded for an order, so you can count them, and ``POST /admin/reset`` forgets every charge and goes back to normal mode. A charge repeated with the same ``Idempotency-Key`` header is recorded once. You can also stop and start the container with ``docker compose stop payments`` and ``docker compose start payments``. For each experiment, write one text file in ``chaos/`` with the steady state you expect in numbers, the hypothesis, the fault and how long it lasted, what you observed with the commands and outputs, and whether the hypothesis held.
+The modes are ``normal`` (answers at once), ``slow`` (waits ``delay_ms`` milliseconds), ``down`` (answers every charge with 503) and ``flaky`` (fails a share ``error_rate`` of the charges with 503, for example ``{"mode": "flaky", "error_rate": 0.3}``). ``GET http://localhost:8081/charges?order_id=<id>`` lists the charges the provider recorded for an order, so you can count them, and ``POST /admin/reset`` forgets every charge and goes back to normal mode. A charge repeated with the same ``Idempotency-Key`` header is recorded once. You can also stop and start the container with ``docker compose stop payments`` and ``docker compose start payments``. Run at least three experiments, each with a different fault. For each experiment, write one text file in ``chaos/`` with the steady state you expect in numbers, the hypothesis, the fault and how long it lasted, what you observed with the commands and outputs, and whether the hypothesis held. A file can look like this:
+
+::
+
+    Experiment: slow payment provider
+    Steady state: a card payment of an OPEN order returns 200 within 1 s and the order becomes PAID (20 of 20 tries).
+    Hypothesis: with the provider in slow mode the service answers 503 within PAY_TIMEOUT_MS plus 1 s and the order stays OPEN.
+    Fault: POST /admin/mode {"mode": "slow", "delay_ms": 3000}, kept for 120 s, then POST /admin/reset.
+    Observed: the commands you ran and their output, with the times you measured.
+    Result: held or did not hold; if it did not hold, the test and the row in bugs/bugs.csv.
+
 
 The CI workflow in the starter files runs only the unit tests. Keep it working.
 
@@ -423,14 +437,17 @@ Group score (100 points)
      - 10
      - capacity within ±20 % of the true value: 5; growing endpoint named: 2.5; leaking endpoint named: 2.5
    * - Own module
-     - 25
-     - hidden acceptance tests: 10; branch coverage of your unit tests (full points at 95 %, none below 60 %): 5; mutation score with mutmut (full points at 90 %, none below 40 %): 10
+     - 20
+     - hidden acceptance tests: 8; branch coverage of your unit tests (full points at 95 %, none below 60 %): 4; mutation score with mutmut (full points at 90 %, none below 40 %): 8
    * - Test design
      - 10
      - every decision table row is used by a parametrised test: 5; at least three Hypothesis properties that pass on the correct service: 3; pairwise set generated by a tool and executed: 2
+   * - Security, resilience and CI
+     - 10
+     - unit tests pass in a clean container and the CI workflow runs them: 2; ``docs/threat-model.pdf`` names all six STRIDE categories (0.4 each) and points to at least one test or chaos file in the repository (0.6): 3; a ZAP report in ``security/`` (1) and ``security/notes.txt`` with the ZAP command and the warnings (1): 2; one point for each chaos file, up to three, that states the steady state, the hypothesis, the fault, how long it lasted, what you observed and the result: 3
    * - Engineering
-     - 15
-     - unit tests pass in a clean container and the CI workflow runs them: 5; checkpoint 1 complete: 3; checkpoint 2 complete: 3; every found fault has a complete row in ``bugs/bugs.csv``: 4
+     - 10
+     - checkpoint 1 complete: 3; checkpoint 2 complete: 3; every found fault has a complete row in ``bugs/bugs.csv``: 4
    * - False alarms
      - up to −10
      - −1 for each black-box test that fails on the correct service
@@ -438,12 +455,12 @@ Group score (100 points)
      - −5
      - a force push to ``main`` after checkpoint 2
 
-Checkpoint 1 is complete when every member has committed their own row of ``docs/roles.csv``, ``docs/test-plan.pdf`` is in the repository and every member has pushed at least one passing test. That test is a pytest test under ``tests/`` that the member wrote and that passes on your variant; k6, Locust, ZAP and chaos files do not count for it. Checkpoint 1 does not ask anyone to find a fault, and ``bugs/bugs.csv`` is first checked at checkpoint 2. Checkpoint 2 is complete when every member has pushed tests in their own area and ``bugs/bugs.csv`` has at least three rows.
+Checkpoint 1 is complete when every member has committed their own row of ``docs/roles.csv``, ``docs/test-plan.pdf`` is in the repository and every member has pushed at least one passing test. That test is a pytest test under ``tests/`` that the member wrote and that passes on your variant; k6, Locust, ZAP and chaos files do not count for it. Checkpoint 1 does not ask anyone to find a fault, and ``bugs/bugs.csv`` is first checked at checkpoint 2. Checkpoint 2 is complete when every member has pushed tests in their own area and ``bugs/bugs.csv`` has at least three rows. A checkpoint only looks at the last commit before its deadline. After it you can keep changing and improving any file, including tests checked at checkpoint 1; the grade uses the state on 12 December.
 
 From group score to your score
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Each student's project score is the group score multiplied by a participation factor. The factor is computed with ``git blame`` on the final commit: it is your share of the lines under ``tests/``, ``src/`` and ``perf/`` that were committed from your GitHub account, compared with an equal share for each member. Half of an equal share or more gives a factor of 1. Less than that lowers the factor in proportion, down to 0 for a student with no lines.
+Each student's project score is the group score multiplied by a participation factor. The factor is computed with ``git blame`` on the final commit: it is your share of the lines under ``tests/``, ``src/``, ``perf/`` (without the raw results in ``perf/results/``), ``chaos/``, ``.github/workflows/`` and in ``security/notes.txt`` that were committed from your GitHub account, compared with an equal share for each member. Half of an equal share or more gives a factor of 1. Less than that lowers the factor in proportion, down to 0 for a student with no lines. ``git blame`` credits a line to the last person who changed it, so when you improve a teammate's file, the lines you change count for you; agree on it in the group.
 
 Commit from your own account, with an e-mail address that is linked to your GitHub account. The private no-reply address that GitHub gives you under Settings, Emails also works. Commits that GitHub cannot link to you count for nobody.
 
