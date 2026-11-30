@@ -12,6 +12,7 @@ Changes to this page
 
 This page is updated during the term when a question shows that a rule is unclear. Check it at least once a day: a change applies from the moment it is published here. The newest change comes first.
 
+- 30 November: CSV files use commas between values; ``docs/decision-table.csv`` keeps the header of the starter file and its tests go in ``tests/blackbox``; ``evidence`` in ``perf/findings.json`` is a list, as in the starter file; ``# pragma`` comments in the own module are removed before coverage and mutation are measured; keep the name ``ci.yml``; at checkpoint 2, R5's security tests in ``tests/blackbox`` count as work in their own area.
 - 30 November: a new section "File formats" (under "Bug reports") shows how to write each document and file; the pairwise tests run one test case per row.
 - 30 November: the score table gives 10 points to R5's records (threat model, ZAP, chaos, CI) and the own module goes from 25 to 20 points, so that the work of the roles is closer in weight; at least three chaos experiments, with an example file; the participation factor leaves out the raw results in ``perf/results/`` and counts ``chaos/``, ``.github/workflows/`` and ``security/notes.txt``; files can be improved after a checkpoint.
 - 30 November: what goes into the threat model (R5 section); the ZAP report is the HTML or JSON file ZAP writes; the ``role`` column of ``docs/roles.csv`` holds only R1 to R5; test files need names of their own across folders.
@@ -296,7 +297,7 @@ Your group repository is created with these starter files. Keep this layout, bec
      - One text file per chaos experiment
      - R5
    * - ``.github/workflows/ci.yml``
-     - CI that runs the unit tests on every push
+     - CI that runs the unit tests. Keep this file name: the grader reads the result of its newest run on ``main``
      - R5
    * - ``bugs/bugs.csv``
      - One row per fault you found
@@ -325,7 +326,7 @@ Black-box tests (R1)
 
 Use the ``base_url``, ``payments_url`` and ``waiter_keys`` fixtures from ``tests/conftest.py`` (``waiter_keys`` is a pair of keys, one for each waiter), never a hard-coded address or key, because the grader runs your tests against other copies of your variant. Each test must be independent: it creates the orders it needs and does not rely on the order in which tests run or on data left by another test. Give every test file a name that no other test file in the repository has: when you run pytest from the repository root, it stops at two files with the same name in different folders, such as ``tests/blackbox/test_orders.py`` and ``tests/property/test_orders.py``.
 
-Tests derived from the decision table use ``pytest.mark.parametrize`` with one ``pytest.param(..., id="<rule_id>")`` per row, where ``<rule_id>`` is the value in the ``rule_id`` column of ``docs/decision-table.csv``. The grader matches these ids.
+Tests derived from the decision table go in ``tests/blackbox`` and use ``pytest.mark.parametrize`` with one ``pytest.param(..., id="<rule_id>")`` per row, where ``<rule_id>`` is the value in the ``rule_id`` column of ``docs/decision-table.csv``. The grader matches these ids.
 
 Property-based and pairwise tests (R2)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -354,6 +355,8 @@ Coverage::
 
     pytest tests/unit --cov=bistro --cov-branch --cov-report=term-missing
 
+Before it measures coverage and the mutation score, the grader removes every ``# pragma: no cover``, ``# pragma: no branch`` and ``# pragma: no mutate`` comment from ``splitter.py`` and ``payment_client.py``. Lines you exclude this way still count.
+
 Mutation testing with mutmut needs Linux or macOS. On Windows run it inside WSL, or in Docker from the repository root in PowerShell::
 
     mutmut run
@@ -372,7 +375,7 @@ Use an open workload model (k6 arrival-rate executors, or a Locust load shape wi
 - ``capacity_rps``: the arrival rate, in requests per second, at which the p95 response time of ``POST /orders/{id}/items`` goes above ``p95_limit_ms``;
 - ``growing_endpoint``: the endpoint whose response time grows with the number of stored orders, written as method and path without the query string, for example "GET /orders/{id}" or "GET /orders";
 - ``leaking_endpoint``: the endpoint whose calls make the service's memory grow during a soak test, written the same way;
-- ``evidence``: paths of the result files that support each answer.
+- ``evidence``: a list of the paths of the result files that support your answers.
 
 Security, resilience and CI (R5)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -413,21 +416,20 @@ Add one row to ``bugs/bugs.csv`` for every fault you find. The columns are ``id`
 File formats
 ~~~~~~~~~~~~
 
-Write the documents in English or Turkish. Keep the column names, the field names and the STRIDE category names below in English, because the grading scripts look for them. The values in the examples are placeholders, not answers.
+Write the documents in English or Turkish. Keep the column names, the field names and the STRIDE category names below in English, because the grading scripts look for them. The values in the examples are placeholders, not answers. Every ``.csv`` file uses commas between values. Excel with Turkish regional settings saves CSV files with semicolons, so open the file in a text editor and check it before you commit it.
 
 - ``docs/test-plan.pdf``: one PDF for the whole group, about three to eight pages, with these sections in this order: scope (what you test and what you leave out); a table with one row per business rule that gives the technique you use for it and the folder of its tests; environment and hardware (CPU, memory, operating system, tool versions); entry and exit criteria; risks. Each member writes the part of their own role.
-- ``docs/decision-table.csv``: a header row and one row per rule of the table. The first column is ``rule_id``; then one column for each condition and one for each expected result, with ``Y``, ``N`` or ``-`` (does not matter) in the condition columns::
+- ``docs/decision-table.csv``: keep the header of the starter file and add one row per rule of the table. The first column is ``rule_id``, a short name of your choice without spaces, which is also the id of the matching test in ``tests/blackbox``. The condition columns hold ``Y``, ``N`` or ``-`` (does not matter) and the expected columns hold amounts in kuruş::
 
-      rule_id,condition_1,condition_2,condition_3,expected_result
-      DT-01,Y,N,-,...
+      rule_id,happy_hour,has_drinks,threshold_reached,service_guests_reached,expected_subtotal,expected_happy_hour_discount,expected_order_discount,expected_service_charge,expected_total
+      DT-01,Y,N,-,N,...
 
 - ``tests/pairwise/pairwise_set.csv``: the tool's output as CSV, with a header row of parameter names. ``command.txt`` holds the one command that produced it. Run every row as its own test case, for example with ``pytest.mark.parametrize`` over the rows, because the grader counts one passing test per row.
-- ``perf/findings.json``: one JSON object. ``p95_limit_ms`` and ``capacity_rps`` are numbers, not text; ``evidence`` lists the result files behind each answer::
+- ``perf/findings.json``: one JSON object. ``p95_limit_ms`` and ``capacity_rps`` are numbers, not text; the two endpoints hold only the method and the path, with no comment after them; ``evidence`` is a list of the result files behind your answers::
 
       {"group": "1-07", "tool": "k6", "p95_limit_ms": 0, "capacity_rps": 0.0,
        "growing_endpoint": "METHOD /path", "leaking_endpoint": "METHOD /path",
-       "evidence": {"capacity_rps": ["perf/results/..."], "growing_endpoint": ["perf/results/..."],
-                    "leaking_endpoint": ["perf/results/..."]}}
+       "evidence": ["perf/results/...", "perf/results/..."]}
 
 - ``perf/results/``: the raw k6 or Locust output (JSON or CSV), one file per run, named after the run, for example ``capacity_120rps.json``.
 - ``security/notes.txt``: the exact ZAP command you ran on the first line, then one line for each warning in the report::
@@ -472,10 +474,10 @@ Group score (100 points)
      - capacity within ±20 % of the true value: 5; growing endpoint named: 2.5; leaking endpoint named: 2.5
    * - Own module
      - 20
-     - hidden acceptance tests: 8; branch coverage of your unit tests (full points at 95 %, none below 60 %): 4; mutation score with mutmut (full points at 90 %, none below 40 %): 8
+     - hidden acceptance tests: 8; coverage of ``splitter.py`` and ``payment_client.py`` by your unit tests, branches included (full points at 95 %, none below 60 %): 4; mutation score with mutmut (full points at 90 %, none below 40 %): 8
    * - Test design
      - 10
-     - every decision table row is used by a parametrised test: 5; at least three Hypothesis properties that pass on the correct service: 3; pairwise set generated by a tool and executed: 2
+     - every decision table row is used by a parametrised test in ``tests/blackbox``: 5; at least three Hypothesis properties that pass on the correct service: 3; pairwise set generated by a tool and executed: 2
    * - Security, resilience and CI
      - 10
      - unit tests pass in a clean container and the CI workflow runs them: 2; ``docs/threat-model.pdf`` names all six STRIDE categories (0.4 each) and points to at least one test or chaos file in the repository (0.6): 3; a ZAP report in ``security/`` (1) and ``security/notes.txt`` with the ZAP command and the warnings (1): 2; one point for each chaos file, up to three, that states the steady state, the hypothesis, the fault, how long it lasted, what you observed and the result: 3
@@ -489,7 +491,7 @@ Group score (100 points)
      - −5
      - a force push to ``main`` after checkpoint 2
 
-Checkpoint 1 is complete when every member has committed their own row of ``docs/roles.csv``, ``docs/test-plan.pdf`` is in the repository and every member has pushed at least one passing test. That test is a pytest test under ``tests/`` that the member wrote and that passes on your variant; k6, Locust, ZAP and chaos files do not count for it. Checkpoint 1 does not ask anyone to find a fault, and ``bugs/bugs.csv`` is first checked at checkpoint 2. Checkpoint 2 is complete when every member has pushed tests in their own area and ``bugs/bugs.csv`` has at least three rows. A checkpoint only looks at the last commit before its deadline. After it you can keep changing and improving any file, including tests checked at checkpoint 1; the grade uses the state on 12 December.
+Checkpoint 1 is complete when every member has committed their own row of ``docs/roles.csv``, ``docs/test-plan.pdf`` is in the repository and every member has pushed at least one passing test. That test is a pytest test under ``tests/`` that the member wrote and that passes on your variant; k6, Locust, ZAP and chaos files do not count for it. Checkpoint 1 does not ask anyone to find a fault, and ``bugs/bugs.csv`` is first checked at checkpoint 2. Checkpoint 2 is complete when every member has pushed work in their own area (tests for R1, R2 and R3; files in their own folders for R4 and R5) and ``bugs/bugs.csv`` has at least three rows. For R5, security tests in ``tests/blackbox`` count as their own area too. Checkpoint 2 counts the rows of ``bugs/bugs.csv``; whether each row is complete is checked at grading against the section "Bug reports". A checkpoint only looks at the last commit before its deadline. After it you can keep changing and improving any file, including tests checked at checkpoint 1; the grade uses the state on 12 December.
 
 From group score to your score
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
