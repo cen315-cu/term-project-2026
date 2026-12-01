@@ -12,6 +12,7 @@ Changes to this page
 
 This page is updated during the term when a question shows that a rule is unclear. Check it at least once a day: a change applies from the moment it is published here. The newest change comes first.
 
+- 1 December: the ten faults are not shared out among members or roles; one row of ``bugs/bugs.csv`` per test, also when several tests show the same wrong behaviour; a test with a fixed number of users does not give ``capacity_rps``; the numbers on your card may be written in your tests.
 - 30 November: CSV files use commas between values; ``docs/decision-table.csv`` keeps the header of the starter file and its tests go in ``tests/blackbox``; ``evidence`` in ``perf/findings.json`` is a list, as in the starter file; ``# pragma`` comments in the own module are removed before coverage and mutation are measured; keep the name ``ci.yml``; at checkpoint 2, R5's security tests in ``tests/blackbox`` count as work in their own area.
 - 30 November: a new section "File formats" (under "Bug reports") shows how to write each document and file; the pairwise tests run one test case per row.
 - 30 November: the score table gives 10 points to R5's records (threat model, ZAP, chaos, CI) and the own module goes from 25 to 20 points, so that the work of the roles is closer in weight; at least three chaos experiments, with an example file; the participation factor leaves out the raw results in ``perf/results/`` and counts ``chaos/``, ``.github/workflows/`` and ``security/notes.txt``; files can be improved after a checkpoint.
@@ -228,7 +229,7 @@ Every response body is JSON, and an error looks like ``{"error": "the order is n
 Business rules
 ~~~~~~~~~~~~~~
 
-The names in capitals are parameters. Their values for your group are printed on your variant card, and the card is part of this specification.
+The names in capitals are parameters. Their values for your group are printed on your variant card, and the card is part of this specification. You may write these values in your tests. Keep each one in a single place in your code, because a wrong copy in one file turns that test into a false alarm. Addresses and keys are different: they never go in your tests, and the fixtures in ``tests/conftest.py`` read them from ``.env`` (see the R1 section).
 
 1. An order is OPEN when it is created. It becomes PAID or CANCELLED and never changes after that. Dishes can be added or removed, and an order can be paid or cancelled, only while it is OPEN.
 2. ``table`` is between 1 and T_MAX and ``guests`` is between 1 and G_MAX, both limits included.
@@ -300,7 +301,7 @@ Your group repository is created with these starter files. Keep this layout, bec
      - CI that runs the unit tests. Keep this file name: the grader reads the result of its newest run on ``main``
      - R5
    * - ``bugs/bugs.csv``
-     - One row per fault you found
+     - One row for each test that shows a fault (see "Bug reports")
      - all
 
 Starting the service
@@ -367,7 +368,7 @@ Mutation testing with mutmut needs Linux or macOS. On Windows run it inside WSL,
 Performance and reliability (R4)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Use an open workload model (k6 arrival-rate executors, or a Locust load shape with a fixed arrival rate). Commit the raw output of every run you rely on (JSON or CSV, not screenshots), and write the CPU, memory and operating system of the machine in your test plan. ``perf/findings.json`` has these fields:
+Use an open workload model (k6 arrival-rate executors, or a Locust load shape with a fixed arrival rate). A test with a fixed number of users is a closed model: its request rate follows from the response times, so it cannot give ``capacity_rps``. Commit the raw output of every run you rely on (JSON or CSV, not screenshots), and write the CPU, memory and operating system of the machine in your test plan. ``perf/findings.json`` has these fields:
 
 - ``group``: your group id, for example "1-07";
 - ``tool``: "k6" or "locust";
@@ -411,7 +412,9 @@ The CI workflow in the starter files runs only the unit tests. Keep it working.
 Bug reports
 ~~~~~~~~~~~
 
-Add one row to ``bugs/bugs.csv`` for every fault you find. The columns are ``id`` (BUG-001, BUG-002, ...), ``title``, ``rule`` (number of the business rule), ``found_by`` (GitHub username), ``test`` (path and test name, for example ``tests/blackbox/test_bill.py::test_threshold_exact``), ``severity`` (low, medium or high), ``steps``, ``expected`` and ``actual``.
+Report the faults you find in ``bugs/bugs.csv``. The columns are ``id`` (BUG-001, BUG-002, ...), ``title``, ``rule`` (number of the business rule), ``found_by`` (GitHub username), ``test`` (path and test name, for example ``tests/blackbox/test_bill.py::test_threshold_exact``), ``severity`` (low, medium or high), ``steps``, ``expected`` and ``actual``.
+
+Each row names one test. You cannot see the code, so you cannot always tell whether two failing tests show the same fault. When several tests, or several calculations, show the same wrong behaviour, write one row for each test; if you think the rows have the same cause, give the id of the other row in ``steps``. Each fault is counted once, so an extra row costs no points.
 
 File formats
 ~~~~~~~~~~~~
@@ -443,7 +446,7 @@ Write the documents in English or Turkish. Keep the column names, the field name
       Part | STRIDE category | Threat | How we tested it | What we observed
 
 - ``chaos/``: one text file per experiment, named like ``exp_01_slow_provider.txt``, with the six fields of the example in the R5 section (Steady state, Hypothesis, Fault, Observed, Result, and how long the fault lasted).
-- ``bugs/bugs.csv``: a header row with the columns listed under "Bug reports" and one line per fault. Put a value that contains a comma in double quotes.
+- ``bugs/bugs.csv``: a header row with the columns listed under "Bug reports" and one line for each test that shows a fault. Put a value that contains a comma in double quotes.
 
 
 Automatic grading
@@ -454,7 +457,7 @@ The project grade is computed by scripts from the state of your repository at Sa
 How a fault counts as found
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Your variant contains ten seeded faults: functional, state, concurrency, security and resilience faults. For each fault the grader builds a copy of your variant in which only that fault is repaired. A fault counts as found when at least one of your black-box tests fails on your variant and passes on the copy where that fault is repaired. Black-box tests here are all the tests in ``tests/blackbox``, ``tests/property`` and ``tests/pairwise``. A test that fails on the fully correct service is a false alarm: it costs points and finds nothing. The grader runs your whole suite on each copy, and then runs single tests again on a freshly started service, so a test that only failed because of data left by another test is not held against you. Each run of your service tests gets 10 minutes and each single test 60 seconds. A test that runs out of time counts as failed, and tests that never start count as not run, so keep long load tests in ``perf/`` and out of the test folders.
+Your variant contains ten seeded faults: functional, state, concurrency, security and resilience faults. They are not shared out among members or roles: each fault counts once for the group, whichever test finds it. For each fault the grader builds a copy of your variant in which only that fault is repaired. A fault counts as found when at least one of your black-box tests fails on your variant and passes on the copy where that fault is repaired. Black-box tests here are all the tests in ``tests/blackbox``, ``tests/property`` and ``tests/pairwise``. A test that fails on the fully correct service is a false alarm: it costs points and finds nothing. The grader runs your whole suite on each copy, and then runs single tests again on a freshly started service, so a test that only failed because of data left by another test is not held against you. Each run of your service tests gets 10 minutes and each single test 60 seconds. A test that runs out of time counts as failed, and tests that never start count as not run, so keep long load tests in ``perf/`` and out of the test folders.
 
 Group score (100 points)
 ~~~~~~~~~~~~~~~~~~~~~~~~
