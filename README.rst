@@ -12,6 +12,7 @@ Changes to this page
 
 This page is updated during the term when a question shows that a rule is unclear. Check it at least once a day: a change applies from the moment it is published here. The newest change comes first.
 
+- 7 December: choices that this page leaves to you need no approval (section "Questions"); a summary file that k6 or Locust writes itself counts as raw output, a file your own script changed does not ("File formats", ``perf/results/``).
 - 1 December: the ten faults are not shared out among members or roles; one row of ``bugs/bugs.csv`` per test, also when several tests show the same wrong behaviour; a test with a fixed number of users does not give ``capacity_rps``; the numbers on your card may be written in your tests.
 - 30 November: CSV files use commas between values; ``docs/decision-table.csv`` keeps the header of the starter file and its tests go in ``tests/blackbox``; ``evidence`` in ``perf/findings.json`` is a list, as in the starter file; ``# pragma`` comments in the own module are removed before coverage and mutation are measured; keep the name ``ci.yml``; at checkpoint 2, R5's security tests in ``tests/blackbox`` count as work in their own area.
 - 30 November: a new section "File formats" (under "Bug reports") shows how to write each document and file; the pairwise tests run one test case per row.
@@ -434,7 +435,7 @@ Write the documents in English or Turkish. Keep the column names, the field name
        "growing_endpoint": "METHOD /path", "leaking_endpoint": "METHOD /path",
        "evidence": ["perf/results/...", "perf/results/..."]}
 
-- ``perf/results/``: the raw k6 or Locust output (JSON or CSV), one file per run, named after the run, for example ``capacity_120rps.json``.
+- ``perf/results/``: the raw k6 or Locust output (JSON or CSV), one file per run, named after the run, for example ``capacity_120rps.json``. Raw means a file that the tool wrote itself and nobody edited afterwards. A summary file such as k6's ``--summary-export`` or Locust's ``--csv`` statistics is enough, as long as it shows the values your answers rely on, for example the p95 of ``POST /orders/{id}/items`` for ``capacity_rps``. Scripts that process the output may stay in ``perf/scripts/``, but a file they produced or changed is not raw output and does not count as evidence.
 - ``security/notes.txt``: the exact ZAP command you ran on the first line, then one line for each warning in the report::
 
       <the ZAP command you ran>
@@ -577,3 +578,5 @@ Questions
 ---------
 
 Ask questions in class or during office hours, or write to the instructor's university e-mail address, which is on the course page. Clarifications given in class are part of the specification and will also be posted on the course page.
+
+You do not need approval for each step. Where this page leaves a choice to you, such as how you split your code into files, which of the tools named here you use, or how you organise your tests within the rules above, decide as a group and be ready to explain the choice at the exam. Write to the instructor when a rule on this page is unclear or two rules contradict each other.
