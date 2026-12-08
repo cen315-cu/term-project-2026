@@ -12,6 +12,7 @@ Changes to this page
 
 This page is updated during the term when a question shows that a rule is unclear. Check it at least once a day: a change applies from the moment it is published here. The newest change comes first.
 
+- 8 December: memory readings for ``leaking_endpoint`` may come from another tool such as ``docker stats``, recorded as printed ("File formats", ``perf/results/``); keeping each card value in one place is advice, not a graded rule.
 - 7 December: choices that this page leaves to you need no approval (section "Questions"); a summary file that k6 or Locust writes itself counts as raw output, a file your own script changed does not ("File formats", ``perf/results/``).
 - 1 December: the ten faults are not shared out among members or roles; one row of ``bugs/bugs.csv`` per test, also when several tests show the same wrong behaviour; a test with a fixed number of users does not give ``capacity_rps``; the numbers on your card may be written in your tests.
 - 30 November: CSV files use commas between values; ``docs/decision-table.csv`` keeps the header of the starter file and its tests go in ``tests/blackbox``; ``evidence`` in ``perf/findings.json`` is a list, as in the starter file; ``# pragma`` comments in the own module are removed before coverage and mutation are measured; keep the name ``ci.yml``; at checkpoint 2, R5's security tests in ``tests/blackbox`` count as work in their own area.
@@ -230,7 +231,7 @@ Every response body is JSON, and an error looks like ``{"error": "the order is n
 Business rules
 ~~~~~~~~~~~~~~
 
-The names in capitals are parameters. Their values for your group are printed on your variant card, and the card is part of this specification. You may write these values in your tests. Keep each one in a single place in your code, because a wrong copy in one file turns that test into a false alarm. Addresses and keys are different: they never go in your tests, and the fixtures in ``tests/conftest.py`` read them from ``.env`` (see the R1 section).
+The names in capitals are parameters. Their values for your group are printed on your variant card, and the card is part of this specification. You may write these values in your tests. We advise keeping each one in a single place in your code, because a wrong copy in one file turns that test into a false alarm; this is not graded, and tests that already hold correct values need not be changed. Addresses and keys are different: they never go in your tests, and the fixtures in ``tests/conftest.py`` read them from ``.env`` (see the R1 section).
 
 1. An order is OPEN when it is created. It becomes PAID or CANCELLED and never changes after that. Dishes can be added or removed, and an order can be paid or cancelled, only while it is OPEN.
 2. ``table`` is between 1 and T_MAX and ``guests`` is between 1 and G_MAX, both limits included.
@@ -435,7 +436,7 @@ Write the documents in English or Turkish. Keep the column names, the field name
        "growing_endpoint": "METHOD /path", "leaking_endpoint": "METHOD /path",
        "evidence": ["perf/results/...", "perf/results/..."]}
 
-- ``perf/results/``: the raw k6 or Locust output (JSON or CSV), one file per run, named after the run, for example ``capacity_120rps.json``. Raw means a file that the tool wrote itself and nobody edited afterwards. A summary file such as k6's ``--summary-export`` or Locust's ``--csv`` statistics is enough, as long as it shows the values your answers rely on, for example the p95 of ``POST /orders/{id}/items`` for ``capacity_rps``. Scripts that process the output may stay in ``perf/scripts/``, but a file they produced or changed is not raw output and does not count as evidence.
+- ``perf/results/``: the raw k6 or Locust output (JSON or CSV), one file per run, named after the run, for example ``capacity_120rps.json``. Raw means a file that the tool wrote itself and nobody edited afterwards. A summary file such as k6's ``--summary-export`` or Locust's ``--csv`` statistics is enough, as long as it shows the values your answers rely on, for example the p95 of ``POST /orders/{id}/items`` for ``capacity_rps``. Scripts that process the output may stay in ``perf/scripts/``, but a file they produced or changed is not raw output and does not count as evidence. k6 and Locust do not measure the service's memory, so memory readings for ``leaking_endpoint`` come from another tool, for example ``docker stats``. A script may save that tool's lines as it prints them, with a timestamp on each line; that file counts as raw output. A script that computes or changes the values does not.
 - ``security/notes.txt``: the exact ZAP command you ran on the first line, then one line for each warning in the report::
 
       <the ZAP command you ran>
