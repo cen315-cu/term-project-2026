@@ -12,6 +12,7 @@ Changes to this page
 
 This page is updated during the term when a question shows that a rule is unclear. Check it at least once a day: a change applies from the moment it is published here. The newest change comes first.
 
+- 12 December: the written exam on Monday 14 December is in two sessions, 10:00 for the groups of the first section (ids that start with 1) and 17:15 for the groups of the second section (ids that start with 2); you can only sit the session of your own group, and nobody is admitted 5 minutes or more after the start (section "Exam").
 - 8 December: memory readings for ``leaking_endpoint`` may come from another tool such as ``docker stats``, recorded as printed ("File formats", ``perf/results/``); keeping each card value in one place is advice, not a graded rule.
 - 7 December: choices that this page leaves to you need no approval (section "Questions"); a summary file that k6 or Locust writes itself counts as raw output, a file your own script changed does not ("File formats", ``perf/results/``).
 - 1 December: the ten faults are not shared out among members or roles; one row of ``bugs/bugs.csv`` per test, also when several tests show the same wrong behaviour; a test with a fixed number of users does not give ``capacity_rps``; the numbers on your card may be written in your tests.
@@ -62,7 +63,9 @@ All times are Turkey time (UTC+3).
    * - Saturday 12 December, 23:59
      - Repositories close. Pushes after this time are not accepted and the repositories become read-only.
    * - Monday 14 December, 10:00
-     - Written exam on your own repository, both sections at the same time
+     - Written exam on your own repository for the groups of the first section (1-01 to 1-15)
+   * - Monday 14 December, 17:15
+     - Written exam on your own repository for the groups of the second section (2-01 to 2-12)
    * - Thursday 17 December
      - Oral exam, only for students who are called (see "Exam")
 
@@ -514,7 +517,7 @@ Assignment grade = 50 % project score + 50 % exam score.
 Exam
 ----
 
-The written exam is on Monday 14 December at 10:00, for both sections at the same time. Rooms will be announced on the course page by group id. It lasts 45 minutes and is closed book.
+The written exam is on Monday 14 December in two sessions: at 10:00 for the groups of the first section (ids that start with 1, such as 1-07) and at 17:15 for the groups of the second section (ids that start with 2). You sit the session of your own group; moving to the other session is not possible. Rooms will be announced on the course page by group id. The exam lasts 45 minutes and is closed book. Be in the room before it starts, because a student who comes 5 minutes or more after the start is not admitted.
 
 Each paper is generated from your own group repository as it was at 23:59 on 12 December. You get questions about the part that you own (your role in ``docs/roles.csv`` at checkpoint 1), and at least one question about a part owned by a teammate. A typical question shows one of your tests and asks what it checks, which input would make it fail, or what happens if one line of it changes.
 
