@@ -12,6 +12,7 @@ Changes to this page
 
 This page is updated during the term when a question shows that a rule is unclear. Check it at least once a day: a change applies from the moment it is published here. The newest change comes first.
 
+- 16 December: there is no oral exam on Thursday 17 December, because the written exams are still being graded. If oral exams are needed, they take place during the final exam period, and the students who are called are told the day and time individually (section "Exam").
 - 12 December: the written exam on Monday 14 December is in two sessions, 10:00 for the groups of the first section (ids that start with 1) and 17:15 for the groups of the second section (ids that start with 2); you can only sit the session of your own group, and nobody is admitted 5 minutes or more after the start (section "Exam").
 - 8 December: memory readings for ``leaking_endpoint`` may come from another tool such as ``docker stats``, recorded as printed ("File formats", ``perf/results/``); keeping each card value in one place is advice, not a graded rule.
 - 7 December: choices that this page leaves to you need no approval (section "Questions"); a summary file that k6 or Locust writes itself counts as raw output, a file your own script changed does not ("File formats", ``perf/results/``).
@@ -66,7 +67,7 @@ All times are Turkey time (UTC+3).
      - Written exam on your own repository for the groups of the first section (1-01 to 1-15)
    * - Monday 14 December, 17:15
      - Written exam on your own repository for the groups of the second section (2-01 to 2-12)
-   * - Thursday 17 December
+   * - Final exam period
      - Oral exam, only for students who are called (see "Exam")
 
 
@@ -521,7 +522,7 @@ The written exam is on Monday 14 December in two sessions: at 10:00 for the grou
 
 Each paper is generated from your own group repository as it was at 23:59 on 12 December. You get questions about the part that you own (your role in ``docs/roles.csv`` at checkpoint 1), and at least one question about a part owned by a teammate. A typical question shows one of your tests and asks what it checks, which input would make it fail, or what happens if one line of it changes.
 
-You will be told individually and called to a short oral exam on Thursday 17 December if your written exam result does not match your contribution in the repository, for example a written score below 40 % while your project score is above 70 %. You can also ask for an oral exam in writing within 24 hours after the written results are announced. When an oral exam takes place, its result replaces your written exam score.
+You will be told individually, with the day and time, and called to a short oral exam during the final exam period if your written exam result does not match your contribution in the repository, for example a written score below 40 % while your project score is above 70 %. You can also ask for an oral exam in writing within 24 hours after the written results are announced. When an oral exam takes place, its result replaces your written exam score.
 
 
 Personal data
